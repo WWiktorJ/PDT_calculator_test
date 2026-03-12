@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skarżyński PDT Calculator – World Hearing Center</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --blue: #003399;
+    --blue-mid: #1a4db3;
+    --blue-pale: #f0f4fc;
+    --red: #cc1122;
+    --red-light: #fdf0f1;
+    --green: #1a7a1a;
+    --green-light: #f0faf0;
+    --white: #ffffff;
+    --gray: #888;
+    --gray-light: #e8e8e8;
+    --text: #111;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f4f7fd;
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--white);
+    border-bottom: 3px solid var(--blue);
+    padding: 14px 36px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    box-shadow: 0 2px 14px rgba(0,51,153,0.09);
+  }
+  header img { height: 124px; }
+  .header-text { flex: 1; }
+  .header-text h1 {
+    font-family: 'EB Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--blue);
+    line-height: 1.2;
+  }
+  .header-text p {
+    font-size: 0.76rem;
+    color: var(--gray);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .lang-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+  .lang-btn {
+    padding: 8px 20px;
+    border-radius: 22px;
+    border: 2px solid var(--blue);
+    background: transparent;
+    color: var(--blue);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.06em;
+    transition: all 0.2s;
+  }
+  .lang-btn.active {
+    background: var(--blue);
+    color: var(--white);
+  }
+  .lang-btn:not(.active):hover { background: var(--blue-pale); }
+  .lang-divider { font-size: 0.9rem; color: #ccc; }
+
+  .main {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 28px 20px;
+    display: grid;
+    grid-template-columns: 480px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--white);
+    border: 1px solid #d0daf0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 18px rgba(0,51,153,0.07);
+  }
+  .panel-header {
+    background: var(--blue);
+    color: var(--white);
+    padding: 12px 20px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+  .panel-body { padding: 18px 20px; }
+
+  .db-scale {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 10px 8px 72px;
+    font-size: 0.62rem;
+    color: #aaa;
+  }
+
+  .freq-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+  .freq-table thead th {
+    font-size: 0.67rem; font-weight: 600; color: #888;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 0 6px 8px; text-align: center;
+  }
+  .freq-table thead th:first-child { text-align: left; }
+  .freq-table tbody tr { border-top: 1px solid #edf0f8; transition: background 0.15s; }
+  .freq-table tbody tr:hover { background: #f6f9ff; }
+  .freq-table td { padding: 5px 6px; vertical-align: middle; }
+
+  .freq-label { font-size: 0.8rem; font-weight: 600; color: var(--blue); white-space: nowrap; width: 62px; }
+
+  input[type=range] {
+    -webkit-appearance: none; width: 100%; height: 5px;
+    border-radius: 3px; background: #dde5f5; outline: none; cursor: pointer;
+  }
+  input[type=range].has-value {
+    background: linear-gradient(to right, var(--blue) 0%, var(--blue) var(--pct), #dde5f5 var(--pct), #dde5f5 100%);
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+    background: #bbc8e8; border: 2.5px solid white;
+    box-shadow: 0 1px 5px rgba(0,51,153,0.2); cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+  }
+  input[type=range].has-value::-webkit-slider-thumb {
+    background: var(--blue); box-shadow: 0 1px 6px rgba(0,51,153,0.4);
+  }
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+  input[type=range]::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--blue); border: 2.5px solid white; cursor: pointer;
+  }
+
+  .num-input {
+    width: 54px; padding: 5px 4px; border: 1.5px solid #c8d4ec;
+    border-radius: 6px; text-align: center; font-size: 0.88rem;
+    font-family: 'DM Sans', sans-serif; color: var(--text);
+    transition: border-color 0.2s; outline: none; background: #fff;
+  }
+  .num-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,51,153,0.1); }
+  .num-input.has-value { border-color: var(--blue-mid); background: var(--blue-pale); font-weight: 600; }
+
+  .clear-btn {
+    background: none; border: none; cursor: pointer; color: #ccc;
+    font-size: 14px; padding: 2px 4px; border-radius: 4px; transition: color 0.15s; line-height: 1;
+  }
+  .clear-btn:hover { color: var(--red); }
+
+  .btn-row { display: flex; gap: 10px; }
+  button.btn-analyze, button.btn-clear-all {
+    flex: 1; padding: 11px 0; border: none; border-radius: 8px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 0.83rem; font-weight: 600;
+    letter-spacing: 0.04em; transition: all 0.2s;
+  }
+  button.btn-analyze { background: var(--blue); color: var(--white); }
+  button.btn-analyze:hover { background: var(--blue-mid); transform: translateY(-1px); }
+  button.btn-clear-all { background: var(--gray-light); color: #555; }
+  button.btn-clear-all:hover { background: #d4d4d4; }
+
+  #resultCard {
+    display: none; margin-top: 18px; border-radius: 9px; overflow: hidden;
+    border: 2px solid var(--blue); animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+  .result-header {
+    background: var(--blue); color: var(--white); padding: 11px 18px;
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .result-body { padding: 15px 18px; }
+  .result-category { font-family: 'EB Garamond', serif; font-size: 1.5rem; font-weight: 700; color: var(--blue); }
+  .result-full { font-size: 0.8rem; color: var(--gray); margin-bottom: 9px; }
+  .result-desc { font-size: 0.81rem; line-height: 1.65; color: #333; border-top: 1px solid #e0e8f4; padding-top: 9px; }
+  .result-treatment {
+    margin-top: 9px; padding: 10px 13px; background: var(--blue-pale);
+    border-left: 3px solid var(--blue); border-radius: 4px;
+    font-size: 0.79rem; line-height: 1.65; color: #222;
+  }
+  #resultCard.normal { border-color: var(--green); }
+  #resultCard.normal .result-header { background: var(--green); }
+  #resultCard.normal .result-category { color: var(--green); }
+  #resultCard.normal .result-treatment { background: var(--green-light); border-color: var(--green); }
+  #resultCard.no-qualify { border-color: var(--red); }
+  #resultCard.no-qualify .result-header { background: var(--red); }
+  #resultCard.no-qualify .result-category { color: var(--red); }
+  #resultCard.no-qualify .result-treatment { background: var(--red-light); border-color: var(--red); }
+
+  #audiogramCanvas { display: block; width: 100%; border-radius: 4px; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; padding: 0 4px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.7rem; color: #555; }
+  .legend-swatch { width: 13px; height: 13px; border-radius: 3px; flex-shrink: 0; }
+
+  .footer-note {
+    grid-column: 1/-1; font-size: 0.69rem; color: #aaa;
+    text-align: center; line-height: 1.7; padding-top: 4px;
+  }
+
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; }
+    header { flex-wrap: wrap; }
+    .lang-toggle { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="Logo_WHC_blue_RGB_ball.png" alt="World Hearing Center">
+  <div class="header-text">
+    <h1 id="hTitle"></h1>
+    <p id="hSubtitle"></p>
+  </div>
+  <div class="lang-toggle">
+    <button class="lang-btn active" id="btnEN" onclick="setLang('en')">EN</button>
+    <span class="lang-divider">|</span>
+    <button class="lang-btn" id="btnPL" onclick="setLang('pl')">PL</button>
+  </div>
+</header>
+
+<div class="main">
+  <div>
+    <div class="panel">
+      <div class="panel-header" id="panelInputHeader"></div>
+      <div class="panel-body">
+        <div class="db-scale">
+          <span>−10</span><span>0</span><span>10</span><span>20</span><span>30</span>
+          <span>40</span><span>50</span><span>60</span><span>70</span><span>80</span>
+          <span>90</span><span>100</span><span>110</span><span>120</span>
+        </div>
+        <table class="freq-table">
+          <thead>
+            <tr>
+              <th id="colFreq"></th>
+              <th style="width:100%" id="colSlider"></th>
+              <th>dB HL</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="freqRows"></tbody>
+        </table>
+        <div class="btn-row">
+          <button class="btn-analyze" id="btnAnalyze" onclick="analyze()"></button>
+          <button class="btn-clear-all" id="btnClear" onclick="clearAll()"></button>
+        </div>
+        <div id="resultCard">
+          <div class="result-header" id="resultHeader"></div>
+          <div class="result-body">
+            <div class="result-category" id="resCategory"></div>
+            <div class="result-full" id="resFull"></div>
+            <div class="result-desc" id="resDesc"></div>
+            <div class="result-treatment" id="resTreatment"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel">
+      <div class="panel-header" id="panelAudiogramHeader"></div>
+      <div class="panel-body" style="padding:14px;">
+        <canvas id="audiogramCanvas" width="680" height="500"></canvas>
+        <div class="legend" id="legend" style="display:none;">
+          <div class="legend-item">
+            <div class="legend-swatch" style="background:rgba(26,122,26,0.28);border:1.5px solid #1a7a1a"></div>PDT-AS
+          </div>
+          <div class="legend-item">
+            <div class="legend-swatch" style="background:rgba(0,51,153,0.22);border:1.5px solid #003399"></div>PDT-ENS
+          </div>
+          <div class="legend-item">
+            <div class="legend-swatch" style="background:rgba(102,68,187,0.22);border:1.5px solid #6644bb"></div>PDT-EC
+          </div>
+          <div class="legend-item">
+            <div class="legend-swatch" style="background:rgba(204,102,0,0.22);border:1.5px solid #cc6600"></div>PDT-EAS
+          </div>
+          <div class="legend-item">
+            <div class="legend-swatch" style="background:rgba(204,17,34,0.22);border:1.5px solid #cc1122"></div>PDT-ES
+          </div>
+          <div class="legend-item" style="margin-left:6px">
+            <svg width="26" height="14"><line x1="2" y1="7" x2="24" y2="7" stroke="#cc1122" stroke-width="2.5"/><circle cx="13" cy="7" r="4.5" fill="white" stroke="#cc1122" stroke-width="2.5"/></svg>
+            <span id="legendPatient"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="footer-note" id="footerNote"></p>
+</div>
+
+<script>
+// ==================== TRANSLATIONS ====================
+const I18N = {
+  en: {
+    title: 'Skarżyński Partial Deafness Treatment Calculator',
+    subtitle: 'Skarżyński Partial Deafness Treatment (PDT) Classification \u00a0·\u00a0 World Hearing Center',
+    panelInput: 'Hearing Thresholds — Pure-Tone Audiometry (dB HL)',
+    colFreq: 'Freq',
+    colSlider: 'Hearing Level (−10 → 120 dB HL)',
+    btnAnalyze: 'Analyze & Classify',
+    btnClear: 'Clear All',
+    resultHeader: 'Classification Result',
+    panelAudiogram: 'Audiogram',
+    legendPatient: 'Patient threshold',
+    footer: 'Based on: Skarżyński H. et al. Partial Deafness Treatment (PDT) classification. Institute of Physiology and Pathology of Hearing, Warsaw/Kajetany, Poland.<br>For educational and screening purposes only. Treatment qualification must be determined by a qualified audiologist or ENT specialist.',
+    normalHearingLabel: 'Normal hearing range',
+    freqAxis: 'Frequency (Hz)',
+    dbAxis: 'Hearing Level (dB HL)',
+    alertMinFreqs: 'Please enter at least 4 frequency thresholds to classify.',
+    clearTitle: 'Clear',
+    noMatchCategory: 'No PDT Match',
+    noMatchFull: 'Pattern does not match standard PDT criteria',
+    noMatchDesc: 'The entered thresholds do not match any defined Skarżyński PDT category. This may indicate an unusual audiogram configuration or a case requiring direct professional evaluation.',
+    noMatchTreatment: 'Please consult a qualified audiologist or ENT specialist for a comprehensive evaluation.'
+  },
+  pl: {
+    title: 'Kalkulator Leczenia Częściowej Głuchoty Skarżyńskiego',
+    subtitle: 'Klasyfikacja Leczenia Częściowej Głuchoty wg Skarżyńskiego \u00a0·\u00a0 Światowe Centrum Słuchu',
+    panelInput: 'Progi Słyszenia — Audiometria Tonalna (dB HL)',
+    colFreq: 'Częst.',
+    colSlider: 'Poziom słyszenia (−10 → 120 dB HL)',
+    btnAnalyze: 'Analizuj i klasyfikuj',
+    btnClear: 'Wyczyść wszystko',
+    resultHeader: 'Wynik Klasyfikacji',
+    panelAudiogram: 'Audiogram',
+    legendPatient: 'Próg pacjenta',
+    footer: 'Na podstawie: Skarżyński H. i wsp. Klasyfikacja Leczenia Częściowej Głuchoty (PDT). Instytut Fizjologii i Patologii Słuchu, Warszawa/Kajetany, Polska.<br>Wyłącznie do celów edukacyjnych i przesiewowych. Kwalifikacja do leczenia musi zostać ustalona przez wykwalifikowanego audiologa lub specjalistę otolaryngologa.',
+    normalHearingLabel: 'Zakres normy słuchu',
+    freqAxis: 'Częstotliwość (Hz)',
+    dbAxis: 'Poziom słyszenia (dB HL)',
+    alertMinFreqs: 'Proszę wprowadzić progi słyszenia dla co najmniej 4 częstotliwości.',
+    clearTitle: 'Wyczyść',
+    noMatchCategory: 'Brak dopasowania PDT',
+    noMatchFull: 'Wzorzec nie odpowiada standardowym kryteriom PDT',
+    noMatchDesc: 'Wprowadzone progi słyszenia nie odpowiadają żadnej ze zdefiniowanych kategorii PDT wg Skarżyńskiego. Może to wskazywać na nietypowy kształt audiogramu lub przypadek wymagający bezpośredniej oceny specjalisty.',
+    noMatchTreatment: 'Prosimy skonsultować się z wykwalifikowanym audiologiem lub otolaryngologiem w celu kompleksowej oceny.'
+  }
+};
+
+// ==================== CLASSIFICATIONS ====================
+const CLASSIFICATIONS = {
+  en: [
+    {
+      key: 'NORMAL', cssClass: 'normal', full: 'Normal Hearing', color: '#1a7a1a',
+      check(v) { const o=avg(v,[0,1,2,3,4,5,6,7,8,9,10]); return o!==null&&o<=25; },
+      desc: 'Your hearing thresholds are within the normal range (≤25 dB HL across measured frequencies). No treatment for hearing loss is indicated at this time.',
+      treatment: 'Routine audiological monitoring is recommended. If you experience any difficulties with hearing in noise or communication, a detailed assessment by an audiologist is advised.'
+    },
+    {
+      key: 'PDT-ENS', cssClass: '', full: 'Electro-Natural Stimulation', color: '#003399',
+      check(v) { const lm=avg(v,[0,1,2,3,4,5]),hi=avg(v,[6,7,8,9,10]); return lm!==null&&hi!==null&&lm<=25&&hi>=70; },
+      desc: 'Your audiogram shows normal or near-normal hearing up to 1500 Hz with severe-to-profound loss at high frequencies. This steep high-frequency drop is characteristic of the PDT-ENS group.',
+      treatment: '<strong>Recommended approach:</strong> Cochlear implant with a very short electrode providing electrical complementation only at high frequencies, fully preserving natural acoustic hearing at low and mid frequencies (up to ~1500 Hz).'
+    },
+    {
+      key: 'PDT-EC', cssClass: '', full: 'Electric Complementation', color: '#6644bb',
+      check(v) { const lo=avg(v,[0,1,2]),mi=avg(v,[4,5,6]),hi=avg(v,[7,8,9,10]); return lo!==null&&mi!==null&&hi!==null&&lo<=35&&mi>=55&&hi>=70; },
+      desc: 'Your audiogram shows normal or only slightly elevated thresholds at low frequencies (≤500 Hz) with severe-to-profound loss at higher frequencies. This steep down-sloping pattern is characteristic of PDT-EC.',
+      treatment: '<strong>Recommended approach:</strong> Cochlear implant with a short electrode providing electric complementation of natural low-frequency hearing. No acoustic amplification needed in the implanted ear.'
+    },
+    {
+      key: 'PDT-EAS', cssClass: '', full: 'Electric-Acoustic Stimulation', color: '#cc6600',
+      check(v) { const lo=avg(v,[0,1,2]),mi=avg(v,[4,5,6]),hi=avg(v,[7,8,9,10]); return lo!==null&&mi!==null&&hi!==null&&lo>30&&lo<=65&&mi>=60&&hi>=75; },
+      desc: 'Your audiogram shows residual but degraded hearing at low frequencies (30–65 dB) with severe-to-profound loss at high frequencies. The gentler low-frequency slope distinguishes PDT-EAS from PDT-EC.',
+      treatment: '<strong>Recommended approach:</strong> Combined cochlear implant (electric stimulation for high frequencies) AND acoustic hearing aid component for low frequencies — both operating in the same ear simultaneously.'
+    },
+    {
+      key: 'PDT-ES', cssClass: '', full: 'Electric Stimulation', color: '#cc1122',
+      check(v) { const lo=avg(v,[0,1,2]),ov=avg(v,[0,1,2,3,4,5,6,7,8,9,10]); return lo!==null&&ov!==null&&ov>=70&&lo>=65; },
+      desc: 'Your audiogram shows severe-to-profound hearing loss across all frequencies including the low range. Acoustic amplification cannot provide sufficient benefit; direct electrical stimulation of the auditory nerve is indicated.',
+      treatment: '<strong>Recommended approach:</strong> Cochlear implant with full electrical stimulation across all frequency ranges, bypassing damaged hair cells to directly stimulate the auditory nerve.'
+    },
+    {
+      key: 'PDT-AS', cssClass: '', full: 'Acoustic Stimulation', color: '#1a7a1a',
+      check(v) { const lo=avg(v,[0,1,2]),mi=avg(v,[4,5,6]),hi=avg(v,[8,9,10]); return lo!==null&&mi!==null&&hi!==null&&lo<=40&&mi<=65&&hi<=80&&hi>25; },
+      desc: 'Your audiogram shows hearing loss within the range where acoustic amplification can be effective. Inner ear function is sufficiently preserved to benefit from hearing aids or middle ear implants.',
+      treatment: '<strong>Recommended approach:</strong> Hearing Aid (HA) or Middle Ear Implant (MEI). Acoustic amplification leverages preserved inner ear function to restore hearing in quiet and noisy environments.'
+    }
+  ],
+  pl: [
+    {
+      key: 'NORMAL', cssClass: 'normal', full: 'Słuch w normie', color: '#1a7a1a',
+      check(v) { const o=avg(v,[0,1,2,3,4,5,6,7,8,9,10]); return o!==null&&o<=25; },
+      desc: 'Progi słyszenia mieszczą się w normie (≤25 dB HL dla mierzonych częstotliwości). Leczenie niedosłuchu nie jest w tej chwili wskazane.',
+      treatment: 'Zalecana jest rutynowa kontrola audiologiczna. W przypadku trudności ze słyszeniem w hałasie lub z komunikacją, wskazana jest szczegółowa ocena przez audiologa.'
+    },
+    {
+      key: 'PDT-ENS', cssClass: '', full: 'Stymulacja Elektro-Naturalna', color: '#003399',
+      check(v) { const lm=avg(v,[0,1,2,3,4,5]),hi=avg(v,[6,7,8,9,10]); return lm!==null&&hi!==null&&lm<=25&&hi>=70; },
+      desc: 'Audiogram wykazuje prawidłowy lub zbliżony do normy słuch do 1500 Hz z głębokim niedosłuchem dla wysokich częstotliwości. Ten stromy spadek charakteryzuje grupę PDT-ENS.',
+      treatment: '<strong>Zalecane postępowanie:</strong> Implant ślimakowy z bardzo krótką elektrodą zapewniający uzupełnienie elektryczne wyłącznie dla wysokich częstotliwości, przy pełnym zachowaniu naturalnego słuchu akustycznego dla niskich i średnich częstotliwości (do ok. 1500 Hz).'
+    },
+    {
+      key: 'PDT-EC', cssClass: '', full: 'Uzupełnienie Elektryczne', color: '#6644bb',
+      check(v) { const lo=avg(v,[0,1,2]),mi=avg(v,[4,5,6]),hi=avg(v,[7,8,9,10]); return lo!==null&&mi!==null&&hi!==null&&lo<=35&&mi>=55&&hi>=70; },
+      desc: 'Audiogram wykazuje prawidłowe lub nieznacznie podwyższone progi dla niskich częstotliwości (≤500 Hz) z głębokim niedosłuchem dla wyższych częstotliwości. Ten stromy opadający kształt krzywej jest charakterystyczny dla PDT-EC.',
+      treatment: '<strong>Zalecane postępowanie:</strong> Implant ślimakowy z krótką elektrodą zapewniający uzupełnienie elektryczne naturalnego słuchu niskoczęstotliwościowego. Wzmocnienie akustyczne po stronie implantowanej nie jest wymagane.'
+    },
+    {
+      key: 'PDT-EAS', cssClass: '', full: 'Stymulacja Elektro-Akustyczna', color: '#cc6600',
+      check(v) { const lo=avg(v,[0,1,2]),mi=avg(v,[4,5,6]),hi=avg(v,[7,8,9,10]); return lo!==null&&mi!==null&&hi!==null&&lo>30&&lo<=65&&mi>=60&&hi>=75; },
+      desc: 'Audiogram wykazuje resztkowy, ale obniżony słuch dla niskich częstotliwości (30–65 dB) z głębokim niedosłuchem dla wysokich częstotliwości. Łagodniejszy spadek krzywej dla niskich częstotliwości odróżnia PDT-EAS od PDT-EC.',
+      treatment: '<strong>Zalecane postępowanie:</strong> Połączenie implantu ślimakowego (stymulacja elektryczna dla wysokich częstotliwości) Z aparatem słuchowym dla niskich częstotliwości — oba działające jednocześnie w tym samym uchu.'
+    },
+    {
+      key: 'PDT-ES', cssClass: '', full: 'Stymulacja Elektryczna', color: '#cc1122',
+      check(v) { const lo=avg(v,[0,1,2]),ov=avg(v,[0,1,2,3,4,5,6,7,8,9,10]); return lo!==null&&ov!==null&&ov>=70&&lo>=65; },
+      desc: 'Audiogram wykazuje głęboki niedosłuch we wszystkich częstotliwościach, w tym niskich. Wzmocnienie akustyczne nie może zapewnić wystarczających korzyści; wskazana jest bezpośrednia stymulacja elektryczna nerwu słuchowego.',
+      treatment: '<strong>Zalecane postępowanie:</strong> Implant ślimakowy z pełną stymulacją elektryczną w całym zakresie częstotliwości, omijający uszkodzone komórki słuchowe i bezpośrednio stymulujący nerw słuchowy.'
+    },
+    {
+      key: 'PDT-AS', cssClass: '', full: 'Stymulacja Akustyczna', color: '#1a7a1a',
+      check(v) { const lo=avg(v,[0,1,2]),mi=avg(v,[4,5,6]),hi=avg(v,[8,9,10]); return lo!==null&&mi!==null&&hi!==null&&lo<=40&&mi<=65&&hi<=80&&hi>25; },
+      desc: 'Audiogram wykazuje niedosłuch w zakresie, w którym wzmocnienie akustyczne może być skuteczne. Funkcja ucha wewnętrznego jest wystarczająco zachowana, aby odnieść korzyść z aparatów słuchowych lub implantów ucha środkowego.',
+      treatment: '<strong>Zalecane postępowanie:</strong> Aparat słuchowy (HA) lub implant ucha środkowego (MEI). Wzmocnienie akustyczne wykorzystuje zachowaną funkcję ucha wewnętrznego do poprawy słyszenia w ciszy i w hałasie.'
+    }
+  ]
+};
+
+// ==================== STATE ====================
+const FREQS = [125, 250, 500, 750, 1000, 1500, 2000, 3000, 4000, 6000, 8000];
+const DB_MIN = -10, DB_MAX = 120;
+const state = {};
+FREQS.forEach(f => state[f] = null);
+let analyzed = false;
+let lastZone = null;
+let lastMatched = null;
+let currentLang = 'en';
+
+// ==================== UI TEXT ====================
+function applyUI() {
+  const t = I18N[currentLang];
+  document.getElementById('hTitle').textContent = t.title;
+  document.getElementById('hSubtitle').textContent = t.subtitle;
+  document.getElementById('panelInputHeader').textContent = t.panelInput;
+  document.getElementById('colFreq').textContent = t.colFreq;
+  document.getElementById('colSlider').textContent = t.colSlider;
+  document.getElementById('btnAnalyze').textContent = t.btnAnalyze;
+  document.getElementById('btnClear').textContent = t.btnClear;
+  document.getElementById('resultHeader').textContent = t.resultHeader;
+  document.getElementById('panelAudiogramHeader').textContent = t.panelAudiogram;
+  document.getElementById('legendPatient').textContent = t.legendPatient;
+  document.getElementById('footerNote').innerHTML = t.footer;
+  document.documentElement.lang = currentLang;
+}
+
+// ==================== LANGUAGE SWITCH ====================
+function setLang(lang) {
+  currentLang = lang;
+  document.getElementById('btnEN').classList.toggle('active', lang === 'en');
+  document.getElementById('btnPL').classList.toggle('active', lang === 'pl');
+  applyUI();
+  buildRows();
+  if (analyzed) {
+    // Re-run classification logic in new language
+    const vals = FREQS.map(f => state[f]);
+    const filled = fillMissing(vals);
+    let matched = null;
+    for (const cls of CLASSIFICATIONS[currentLang]) {
+      if (cls.check(filled)) { matched = cls; break; }
+    }
+    lastMatched = matched;
+    showResult(matched);
+    drawAudiogram(lastZone);
+  } else {
+    drawAudiogram(null);
+  }
+}
+
+// ==================== BUILD ROWS ====================
+function buildRows() {
+  const tbody = document.getElementById('freqRows');
+  tbody.innerHTML = '';
+  const clearTitle = I18N[currentLang].clearTitle;
+  FREQS.forEach(freq => {
+    const label = freq >= 1000 ? (freq/1000) + ' kHz' : freq + ' Hz';
+    const hasVal = state[freq] !== null;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="freq-label">${label}</td>
+      <td><input type="range" id="sl${freq}" min="${DB_MIN}" max="${DB_MAX}" step="5"
+           value="${hasVal ? state[freq] : 0}"
+           class="${hasVal ? 'has-value' : ''}"
+           style="--pct:${hasVal ? pct(state[freq]) : '0%'}"
+           oninput="onSlider(${freq}, this.value)"></td>
+      <td><input type="number" class="num-input${hasVal ? ' has-value' : ''}"
+           id="num${freq}" min="${DB_MIN}" max="${DB_MAX}" placeholder="—"
+           value="${hasVal ? state[freq] : ''}"
+           oninput="onNumber(${freq}, this.value)"></td>
+      <td><button class="clear-btn" title="${clearTitle}" onclick="clearFreq(${freq})">✕</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// ==================== HELPERS ====================
+function pct(val) {
+  return ((val - DB_MIN) / (DB_MAX - DB_MIN) * 100).toFixed(1) + '%';
+}
+function avg(vals, indices) {
+  const valid = indices.filter(i => vals[i] !== null);
+  if (!valid.length) return null;
+  return valid.reduce((s, i) => s + vals[i], 0) / valid.length;
+}
+function fillMissing(arr) {
+  const f = [...arr];
+  for (let i = 0; i < f.length; i++) {
+    if (f[i] === null) {
+      let l = null, r = null;
+      for (let j = i-1; j >= 0; j--) if (f[j] !== null) { l = f[j]; break; }
+      for (let j = i+1; j < f.length; j++) if (f[j] !== null) { r = f[j]; break; }
+      if (l !== null && r !== null) f[i] = (l+r)/2;
+      else if (l !== null) f[i] = l;
+      else if (r !== null) f[i] = r;
+      else f[i] = 0;
+    }
+  }
+  return f;
+}
+
+// ==================== INPUT HANDLERS ====================
+function onSlider(freq, rawVal) {
+  const val = parseFloat(rawVal);
+  state[freq] = val;
+  const num = document.getElementById('num' + freq);
+  num.value = val; num.classList.add('has-value');
+  const sl = document.getElementById('sl' + freq);
+  sl.style.setProperty('--pct', pct(val)); sl.classList.add('has-value');
+  scheduleDraw();
+}
+function onNumber(freq, rawVal) {
+  if (rawVal === '' || rawVal === null) { clearFreq(freq); return; }
+  let val = parseFloat(rawVal);
+  if (isNaN(val)) return;
+  val = Math.max(DB_MIN, Math.min(DB_MAX, val));
+  state[freq] = val;
+  const sl = document.getElementById('sl' + freq);
+  sl.value = val; sl.style.setProperty('--pct', pct(val)); sl.classList.add('has-value');
+  document.getElementById('num' + freq).classList.add('has-value');
+  scheduleDraw();
+}
+function clearFreq(freq) {
+  state[freq] = null;
+  const sl = document.getElementById('sl' + freq);
+  sl.value = 0; sl.style.setProperty('--pct', '0%'); sl.classList.remove('has-value');
+  const num = document.getElementById('num' + freq);
+  num.value = ''; num.classList.remove('has-value');
+  scheduleDraw();
+}
+function clearAll() {
+  analyzed = false; lastZone = null; lastMatched = null;
+  FREQS.forEach(f => clearFreq(f));
+  document.getElementById('resultCard').style.display = 'none';
+  document.getElementById('legend').style.display = 'none';
+  drawAudiogram(null);
+}
+let drawTimer = null;
+function scheduleDraw() {
+  clearTimeout(drawTimer);
+  drawTimer = setTimeout(() => drawAudiogram(analyzed ? lastZone : null), 60);
+}
+
+// ==================== ANALYZE ====================
+function analyze() {
+  const vals = FREQS.map(f => state[f]);
+  if (vals.filter(v => v !== null).length < 4) {
+    alert(I18N[currentLang].alertMinFreqs); return;
+  }
+  const filled = fillMissing(vals);
+  let matched = null;
+  for (const cls of CLASSIFICATIONS[currentLang]) {
+    if (cls.check(filled)) { matched = cls; break; }
+  }
+  analyzed = true;
+  lastMatched = matched;
+  lastZone = matched ? matched.key : 'NONE';
+  drawAudiogram(lastZone);
+  showResult(matched);
+  document.getElementById('legend').style.display = matched && matched.key !== 'NORMAL' ? 'flex' : 'none';
+}
+
+function showResult(matched) {
+  const card = document.getElementById('resultCard');
+  card.style.display = 'block';
+  card.className = '';
+  const t = I18N[currentLang];
+  if (!matched) {
+    card.classList.add('no-qualify');
+    document.getElementById('resCategory').textContent = t.noMatchCategory;
+    document.getElementById('resFull').textContent = t.noMatchFull;
+    document.getElementById('resDesc').textContent = t.noMatchDesc;
+    document.getElementById('resTreatment').innerHTML = t.noMatchTreatment;
+    return;
+  }
+  if (matched.cssClass) card.classList.add(matched.cssClass);
+  document.getElementById('resCategory').textContent = matched.key === 'NORMAL'
+    ? (currentLang === 'pl' ? 'Słuch w normie' : 'Normal Hearing') : matched.key;
+  document.getElementById('resFull').textContent = matched.full;
+  document.getElementById('resDesc').textContent = matched.desc;
+  document.getElementById('resTreatment').innerHTML = matched.treatment;
+}
+
+// ==================== AUDIOGRAM ====================
+const ZONE_DEFS = [
+  { key:'PDT-AS',  border:'#1a7a1a',
+    upper:[[125,-10],[8000,-10]],
+    lower:[[125,55],[500,55],[1000,65],[2000,72],[4000,78],[8000,80]] },
+  { key:'PDT-ENS', border:'#003399',
+    upper:[[125,-10],[1500,-10],[2000,45],[4000,70],[8000,75]],
+    lower:[[125,22],[1500,28],[2000,88],[4000,108],[8000,112]] },
+  { key:'PDT-EC',  border:'#6644bb',
+    upper:[[125,-10],[500,-10],[750,18],[1000,38],[2000,55],[4000,68],[8000,72]],
+    lower:[[125,32],[500,35],[750,58],[1000,80],[2000,98],[4000,112],[8000,118]] },
+  { key:'PDT-EAS', border:'#cc6600',
+    upper:[[125,28],[500,32],[1000,52],[2000,65],[4000,72],[8000,78]],
+    lower:[[125,65],[500,65],[1000,88],[2000,108],[4000,118],[8000,120]] },
+  { key:'PDT-ES',  border:'#cc1122',
+    upper:[[125,60],[8000,65]],
+    lower:[[125,120],[8000,120]] }
+];
+
+function drawAudiogram(highlightZone) {
+  const canvas = document.getElementById('audiogramCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  const PAD = {top:38, right:28, bottom:52, left:62};
+  const plotW = W - PAD.left - PAD.right;
+  const plotH = H - PAD.top - PAD.bottom;
+
+  function xP(freq) {
+    return PAD.left + (Math.log10(freq)-Math.log10(125)) / (Math.log10(8000)-Math.log10(125)) * plotW;
+  }
+  function yP(db) {
+    return PAD.top + (db - DB_MIN) / (DB_MAX - DB_MIN) * plotH;
+  }
+
+  ctx.fillStyle = '#fafbfe';
+  ctx.fillRect(0, 0, W, H);
+
+  // Normal hearing band — always visible
+  ctx.fillStyle = 'rgba(180,230,180,0.28)';
+  ctx.fillRect(PAD.left, yP(-10), plotW, yP(25)-yP(-10));
+
+  // Matched zone — only after Analyze
+  if (highlightZone && highlightZone !== 'NORMAL' && highlightZone !== 'NONE') {
+    const zone = ZONE_DEFS.find(z => z.key === highlightZone);
+    if (zone) {
+      ctx.beginPath();
+      zone.upper.forEach(([f,db],i) => i===0 ? ctx.moveTo(xP(f),yP(db)) : ctx.lineTo(xP(f),yP(db)));
+      [...zone.lower].reverse().forEach(([f,db]) => ctx.lineTo(xP(f),yP(db)));
+      ctx.closePath();
+      // fill color based on border
+      const alpha = 'rgba(' + hexToRgb(zone.border) + ',0.16)';
+      ctx.fillStyle = alpha;
+      ctx.fill();
+      ctx.strokeStyle = zone.border;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([]);
+      ctx.stroke();
+      const midF = zone.upper[Math.floor(zone.upper.length/2)][0];
+      const midDb = (zone.upper[Math.floor(zone.upper.length/2)][1] +
+                     zone.lower[Math.floor(zone.lower.length/2)][1]) / 2;
+      ctx.fillStyle = zone.border;
+      ctx.font = 'bold 13px DM Sans,sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(zone.key, xP(midF), yP(midDb));
+    }
+  }
+
+  // dB grid
+  [-10,0,10,20,30,40,50,60,70,80,90,100,110,120].forEach(db => {
+    const y = yP(db);
+    ctx.strokeStyle = db===0 ? '#9aaecc' : '#e2e7f2';
+    ctx.lineWidth = db===0 ? 1.5 : 1;
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(PAD.left, y); ctx.lineTo(PAD.left+plotW, y); ctx.stroke();
+    ctx.fillStyle = '#666'; ctx.font = '11px DM Sans,sans-serif';
+    ctx.textAlign = 'right'; ctx.fillText(db, PAD.left-8, y+4);
+  });
+
+  // Freq grid
+  FREQS.forEach(freq => {
+    const x = xP(freq);
+    ctx.strokeStyle = '#e2e7f2'; ctx.lineWidth = 1; ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(x, PAD.top); ctx.lineTo(x, PAD.top+plotH); ctx.stroke();
+    ctx.fillStyle = '#444'; ctx.font = '11px DM Sans,sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(freq>=1000 ? (freq/1000)+'k' : freq, x, PAD.top+plotH+18);
+  });
+
+  // Labels
+  const t = I18N[currentLang];
+  ctx.fillStyle = 'rgba(20,100,20,0.5)';
+  ctx.font = 'italic 10px DM Sans,sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(t.normalHearingLabel, PAD.left+4, yP(20)-4);
+
+  ctx.save();
+  ctx.translate(15, PAD.top+plotH/2); ctx.rotate(-Math.PI/2);
+  ctx.fillStyle = '#444'; ctx.font = '12px DM Sans,sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(t.dbAxis, 0, 0);
+  ctx.restore();
+  ctx.fillStyle = '#444'; ctx.font = '12px DM Sans,sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(t.freqAxis, PAD.left+plotW/2, H-8);
+
+  // Border
+  ctx.strokeStyle = '#003399'; ctx.lineWidth = 1.5; ctx.setLineDash([]);
+  ctx.strokeRect(PAD.left, PAD.top, plotW, plotH);
+
+  // Patient curve
+  const pts = FREQS.map(f => state[f]!==null ? {x:xP(f),y:yP(state[f])} : null).filter(Boolean);
+  if (pts.length >= 2) {
+    ctx.beginPath(); ctx.strokeStyle = '#cc1122'; ctx.lineWidth = 2.5;
+    pts.forEach((p,i) => i===0 ? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y));
+    ctx.stroke();
+  }
+  pts.forEach(p => {
+    ctx.beginPath(); ctx.arc(p.x, p.y, 5.5, 0, Math.PI*2);
+    ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.strokeStyle = '#cc1122'; ctx.lineWidth = 2.5; ctx.stroke();
+  });
+}
+
+function hexToRgb(hex) {
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return `${r},${g},${b}`;
+}
+
+// ==================== INIT ====================
+applyUI();
+buildRows();
+drawAudiogram(null);
+</script>
+</body>
+</html>
